@@ -229,6 +229,43 @@ test("every registered React tab exposes its primary visual in the initial viewp
           }
           await expect(page.getByRole("slider", { name: "Putt Time" })).toBeVisible();
         }
+        if (entry.tabId === "simulation") {
+          // #6385: the plane-tilts readout and its display toggles are part of
+          // the registered Simulation surface, so the authority viewport must
+          // expose them rather than leaving them behind disclosure.
+          for (const toggle of ["Hand Path", "Plane Axis Guide"]) {
+            await expect(page.getByRole("checkbox", { name: toggle, exact: true }))
+              .toBeVisible();
+          }
+          await expect(page.locator("p[aria-label='Plane axis guide']")).toBeVisible();
+          await expect(page.locator("ul[aria-label='Plane axis directions']")).toBeVisible();
+          // #6393: the Screw Axis Lab twist editor and its readout belong to the
+          // same registered Simulation surface.
+          await expect(page.locator("section[aria-label='Screw axis lab']")).toBeVisible();
+          await expect(page.locator("ul[aria-label='Screw axis readout']")).toBeVisible();
+          // #6393: the moving-axis explainer's presets, tracer-radius control,
+          // contrast toggles, caveats link and finite-helical readout are part of
+          // the same registered surface.
+          await expect(page.getByRole("group", { name: "Scripted throw preset" })).toBeVisible();
+          for (const preset of ["football", "frisbee"]) {
+            await expect(page.getByRole("button", { name: preset, exact: true })).toBeVisible();
+          }
+          await expect(page.getByRole("combobox", { name: "Tracer radius" })).toBeVisible();
+          await expect(page.getByRole("img", { name: "Tracer path viewed along the spin axis" }))
+            .toBeVisible();
+          await expect(page.getByRole("checkbox", { name: /Show frozen-screw helix/ }))
+            .toBeVisible();
+          await expect(page.getByRole("button", { name: /finite helical axis/ })).toBeVisible();
+          await expect(page.getByRole("link", { name: /Screw caveats in AffineDrift/ }))
+            .toBeVisible();
+          // #6407: offline Universal-Joint Pendulum Lab is part of the
+          // registered Simulation surface.
+          await expect(page.getByRole("region", { name: "Universal-Joint Pendulum Lab" }))
+            .toBeVisible();
+          await expect(
+            page.getByRole("img", { name: "Cardan speed ratio and torque ratio vs phase" }),
+          ).toBeVisible();
+        }
         if (entry.tabId === "launch-monitor-analytics") {
           // ADR-0048 G1-D3: source-backed strokes gained reports its excluded
           // rows (status plus per-reason counts) beside the result rather than
